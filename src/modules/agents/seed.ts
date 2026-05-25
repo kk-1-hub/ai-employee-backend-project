@@ -77,9 +77,22 @@ function parsePrice(price: string): string {
 }
 
 async function loadMock(): Promise<MockData> {
-  const mockPath = resolve(process.cwd(), '../miniprogram/data/mock.ts');
-  const mod = (await import(pathToFileURL(mockPath).href)) as unknown as MockData;
-  return mod;
+  const candidates = [
+    resolve(process.cwd(), '../miniprogram/data/mock.ts'),
+    resolve(process.cwd(), '../ai-employee-frontend-project/data/mock.ts'),
+  ];
+
+  let lastError: unknown;
+  for (const mockPath of candidates) {
+    try {
+      const mod = (await import(pathToFileURL(mockPath).href)) as unknown as MockData;
+      return mod;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('mock.ts not found');
 }
 
 async function ensureDeveloper(name: string, levelText: string): Promise<string> {
